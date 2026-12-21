@@ -16,6 +16,7 @@
 <img src="icon-192.png" alt=""><b>Nhóm Cáp – Xưởng TBN</b><small id="tb" style="opacity:.8;margin-top:8px">Đang tải…</small>
 <script>
 // Vỏ ứng dụng: tải giao diện mới nhất từ máy chủ (không kèm tài khoản Google), lưu sẵn để lần sau mở nhanh
+(()=>{ // bọc riêng để không trùng tên biến với giao diện chính
 const MAY_CHU='https://script.google.com/macros/s/AKfycbyiTffAK-gdVxkzP2E0rcFI7VduuUjjE-6-vDCClD8r4ugcdrvg8GEht972b6GwLjaN/exec';
 const HEAD='<base target="_blank">\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#0b4a8b">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<title>Nhóm Cáp – Xưởng TBN</title>\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">';
 const CAU_NOI=`<script>
@@ -40,6 +41,7 @@ async function taiMoi(){const r=await fetch(MAY_CHU,{method:'POST',credentials:'
 (async()=>{let cu=null;try{cu=localStorage.getItem('voHTML')}catch(e){}
  if(cu){taiMoi().catch(()=>{});veApp(cu);return}
  try{veApp(await taiMoi())}catch(e){document.getElementById('tb').innerHTML='Không kết nối được máy chủ.<br>Kiểm tra wifi/4G.<br><button onclick="location.reload()">Thử lại</button>'}})();
+})();
 </script>
 </body>
 </html>
