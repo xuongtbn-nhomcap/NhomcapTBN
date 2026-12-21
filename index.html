@@ -38,9 +38,10 @@ function veApp(h){
  document.open();document.write(h);document.close();
 }
 async function taiMoi(){const r=await fetch(MAY_CHU,{method:'POST',credentials:'omit',body:JSON.stringify({action:'voPWA'})});const j=await r.json();if(!j.ok)throw new Error(j.loi);try{localStorage.setItem('voHTML',j.data)}catch(e){}return j.data}
+const sanSang=new Promise(r=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>setTimeout(r,0)):setTimeout(r,0));
 (async()=>{let cu=null;try{cu=localStorage.getItem('voHTML')}catch(e){}
- if(cu){taiMoi().catch(()=>{});veApp(cu);return}
- try{veApp(await taiMoi())}catch(e){document.getElementById('tb').innerHTML='Không kết nối được máy chủ.<br>Kiểm tra wifi/4G.<br><button onclick="location.reload()">Thử lại</button>'}})();
+ if(cu){taiMoi().catch(()=>{});await sanSang;veApp(cu);return}
+ try{const h=await taiMoi();await sanSang;veApp(h)}catch(e){document.getElementById('tb').innerHTML='Không kết nối được máy chủ.<br>Kiểm tra wifi/4G.<br><button onclick="location.reload()">Thử lại</button>'}})();
 })();
 </script>
 </body>
