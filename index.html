@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<base target="_blank">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b4a8b">
@@ -11,326 +10,36 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f2f4f7;color:#1d2433;font-size:15px}
-header{background:#0b4a8b;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-header b{font-size:16px}header small{opacity:.85}
-nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid #dde2ea;position:sticky;top:44px;z-index:4}
-nav button{flex:0 0 auto;border:0;background:none;padding:11px 14px;font-size:14px;color:#55607a;border-bottom:3px solid transparent}
-nav button.on{color:#0b4a8b;border-color:#0b4a8b;font-weight:600}
-main{padding:10px;max-width:900px;margin:auto}
-.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.card h4{margin:0 0 4px;font-size:15px}.muted{color:#6b7488;font-size:13px}
-.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:#e8eef7;color:#0b4a8b;margin-right:4px}
-.tag.do{background:#fde2e1;color:#b42318}.tag.cam{background:#fff1d6;color:#a15c00}.tag.xanh{background:#dcf5e6;color:#11743d}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-button.b{border:0;border-radius:8px;padding:9px 13px;font-size:14px;background:#0b4a8b;color:#fff}
-button.b.phu{background:#e8eef7;color:#0b4a8b}button.b.do{background:#c62828}button.b.xanh{background:#1b7f45}
-input,select,textarea{width:100%;padding:9px;border:1px solid #cfd6e2;border-radius:8px;font-size:15px;margin:3px 0 8px;background:#fff}
-label{font-size:13px;color:#4a5468}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
-.modal.show{display:flex}.sheet{background:#fff;width:100%;max-width:700px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px}
-.sheet h3{margin:0 0 10px}
-.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.kpi div{background:#fff;border-radius:10px;padding:10px;text-align:center}.kpi b{display:block;font-size:22px;color:#0b4a8b}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:30;max-width:90%}
-#busy{position:fixed;inset:0;background:rgba(255,255,255,.6);display:none;align-items:center;justify-content:center;z-index:25;font-weight:600}
-fieldset{border:1px solid #dde2ea;border-radius:8px;margin:0 0 10px;padding:8px}legend{font-size:13px;font-weight:600;color:#0b4a8b}
-.vt{border-bottom:1px solid #eef0f4;padding:6px 0}a{color:#0b4a8b}
-</style>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b4a8b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}img{width:96px;border-radius:22px;margin-bottom:14px}button{margin-top:14px;padding:10px 16px;border:0;border-radius:8px}</style>
 </head>
 <body>
-<div id="login" style="max-width:380px;margin:60px auto;padding:16px">
-  <div class="card"><h3 style="margin-top:0">Nhóm Cáp – Xưởng TBN</h3>
-  <label>Danh số</label><input id="ds" inputmode="numeric">
-  <label>Mã PIN</label><input id="pin" type="password" inputmode="numeric">
-  <button class="b" style="width:100%" onclick="dangNhap()">Đăng nhập</button></div>
-</div>
-<div id="app" style="display:none">
-  <header><div><b>Nhóm Cáp</b><br><small id="who"></small></div><button class="b phu" onclick="tai()">↻</button></header>
-  <nav id="nav"></nav>
-  <main id="main"></main>
-</div>
-<div class="modal" id="m"><div class="sheet" id="mc"></div></div>
-<div id="toast"></div><div id="busy">Đang xử lý…</div>
-
+<img src="icon-192.png" alt=""><b>Nhóm Cáp – Xưởng TBN</b><small id="tb" style="opacity:.8;margin-top:8px">Đang tải…</small>
 <script>
-// Cầu nối: gọi máy chủ Apps Script không kèm tài khoản Google (tránh lỗi nhiều tài khoản trên Chrome)
+// Vỏ ứng dụng: tải giao diện mới nhất từ máy chủ (không kèm tài khoản Google), lưu sẵn để lần sau mở nhanh
 const MAY_CHU='https://script.google.com/macros/s/AKfycbyiTffAK-gdVxkzP2E0rcFI7VduuUjjE-6-vDCClD8r4ugcdrvg8GEht972b6GwLjaN/exec';
-async function goiMayChu(body){
-  const r=await fetch(MAY_CHU,{method:'POST',credentials:'omit',body:JSON.stringify(body)});
-  const j=await r.json(); if(!j.ok) throw new Error(j.loi||'Lỗi máy chủ'); return j.data;
+const HEAD='<base target="_blank">\n<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#0b4a8b">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<title>Nhóm Cáp – Xưởng TBN</title>\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">';
+const CAU_NOI=`<script>
+const MAY_CHU='${MAY_CHU}';
+async function goiMayChu(body){const r=await fetch(MAY_CHU,{method:'POST',credentials:'omit',body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.loi||'Lỗi máy chủ');return j.data}
+window.google={script:{get run(){const h={ok:()=>{},no:e=>console.error(e)};const o={withSuccessHandler(f){h.ok=f;return o},withFailureHandler(f){h.no=f;return o},
+ api(token,action,p){goiMayChu({token,action,p}).then(h.ok,e=>h.no(navigator.onLine?e:new Error('Không có mạng – kiểm tra wifi/4G')))},
+ dangNhap(ds,pin){goiMayChu({action:'dangNhap',ds,pin}).then(h.ok,h.no)}};return o}}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+var hoiCai=window.__hoiCai||null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();hoiCai=e;const b=document.getElementById('caiApp');if(b)b.style.display='flex'});
+<\/script>
+`;
+const NUT='<div id="caiApp" style="display:none;position:fixed;left:12px;right:12px;bottom:14px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:12px 14px;align-items:center;gap:10px;z-index:99"><b style="flex:1">Cài "Nhóm Cáp" lên màn hình chính?</b><button onclick="this.parentNode.style.display=\'none\'" style="border:0;border-radius:8px;padding:9px 12px;background:#e8eef7;color:#0b4a8b">Để sau</button><button onclick="this.parentNode.style.display=\'none\';if(hoiCai){hoiCai.prompt();hoiCai=null}" style="border:0;border-radius:8px;padding:9px 12px;background:#0b4a8b;color:#fff">Cài đặt</button></div>\n';
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__hoiCai=e});
+function veApp(h){
+ h=h.replace('<base target="_top">',HEAD);
+ const i=h.indexOf('<script>\nlet TK=');h=i>=0?h.slice(0,i)+CAU_NOI+h.slice(i):h.replace('</head>',CAU_NOI+'</head>');
+ h=h.replace('</body>',NUT+'</body>');
+ document.open();document.write(h);document.close();
 }
-window.google={script:{get run(){
-  const h={ok:()=>{},no:e=>console.error(e)};
-  const o={withSuccessHandler(f){h.ok=f;return o},withFailureHandler(f){h.no=f;return o},
-    api(token,action,p){goiMayChu({token,action,p}).then(h.ok,e=>h.no(navigator.onLine?e:new Error('Không có mạng – kiểm tra wifi/4G')))},
-    dangNhap(ds,pin){goiMayChu({action:'dangNhap',ds,pin}).then(h.ok,h.no)}};
-  return o;}}};
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-let hoiCai=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();hoiCai=e;const b=document.getElementById('caiApp');if(b)b.style.display='flex'});
+async function taiMoi(){const r=await fetch(MAY_CHU,{method:'POST',credentials:'omit',body:JSON.stringify({action:'voPWA'})});const j=await r.json();if(!j.ok)throw new Error(j.loi);try{localStorage.setItem('voHTML',j.data)}catch(e){}return j.data}
+(async()=>{let cu=null;try{cu=localStorage.getItem('voHTML')}catch(e){}
+ if(cu){taiMoi().catch(()=>{});veApp(cu);return}
+ try{veApp(await taiMoi())}catch(e){document.getElementById('tb').innerHTML='Không kết nối được máy chủ.<br>Kiểm tra wifi/4G.<br><button onclick="location.reload()">Thử lại</button>'}})();
 </script>
-<script>
-let TK=localStorage.getItem('tk'),U=JSON.parse(localStorage.getItem('u')||'null'),D=null,TAB=null,GIO=[];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)}
-function busy(b){$('busy').style.display=b?'flex':'none'}
-function call(action,p){return new Promise((ok,no)=>{busy(true);google.script.run.withSuccessHandler(r=>{busy(false);ok(r)})
- .withFailureHandler(e=>{busy(false);if(String(e.message).includes('PHIEN_HET_HAN')){dangXuat();return}toast('⚠ '+e.message);no(e)}).api(TK,action,p)})}
-function dangNhap(){busy(true);google.script.run.withSuccessHandler(r=>{busy(false);TK=r.token;U=r.user;localStorage.setItem('tk',TK);localStorage.setItem('u',JSON.stringify(U));batDau()})
- .withFailureHandler(e=>{busy(false);toast(e.message)}).dangNhap($('ds').value,$('pin').value)}
-function dangXuat(){localStorage.clear();location.reload()}
-function batDau(){$('login').style.display='none';$('app').style.display='block';$('who').textContent=U.ten+' · '+U.vaiTro;tai()}
-const co=k=>!!(D&&D.quyen&&D.quyen.includes(k));
-
-async function tai(){D=await call('taiDuLieu');veNav()}
-function veNav(){
- const tabs=[['viec','Việc của tôi']];
- if(co('duyetVT'))tabs.push(['duyet','Duyệt VT ('+D.lsx.filter(l=>l.tt===D.tt.CHODUYET).length+')']);
- if(co('xuatKho'))tabs.push(['kho','Xuất kho ('+D.lsx.filter(l=>l.tt===D.tt.CHOXUAT).length+')']);
- if(co('banHanhBB'))tabs.push(['bb','Ban hành BB ('+D.lsx.filter(l=>l.tt===D.tt.CHOBB).length+')']);
- if(co('quanLyLSX'))tabs.push(['lsx','Quản lý LSX'],['tq','Tổng quan']);
- if(co('xemGiaoViec'))tabs.push(['gv','Giao việc']);
- tabs.push(['vt','Vật tư']);if(co('nhanSu'))tabs.push(['ns','Nhân sự']);tabs.push(['toi','Cá nhân']);
- if(!TAB||!tabs.some(t=>t[0]===TAB))TAB=tabs[0][0];
- $('nav').innerHTML=tabs.map(t=>`<button class="${t[0]===TAB?'on':''}" onclick="TAB='${t[0]}';veNav()">${t[1]}</button>`).join('');
- ({viec:veViec,duyet:veDuyet,kho:veKho,bb:veBB,lsx:veLSX,tq:veTQ,gv:veGV,vt:veVT,ns:veNS,toi:veToi})[TAB]();
-}
-const daXong=l=>[D.tt.XONG,D.tt.HOANTAT,D.tt.HUY].includes(l.tt);
-function conNgay(l){if(!l.han)return null;return Math.round((new Date(l.han)-new Date(D.homNay))/864e5)}
-function tagHan(l){if(l.tt===D.tt.XONG||l.tt===D.tt.HOANTAT)return '<span class="tag xanh">'+(l.tt===D.tt.HOANTAT?'Hoàn tất':'Đã ban hành BB')+'</span>';const n=conNgay(l);if(n===null)return '<span class="tag">Chưa có hạn</span>';
- return n<0?`<span class="tag do">Quá hạn ${-n} ngày</span>`:n<=3?`<span class="tag cam">Còn ${n} ngày</span>`:`<span class="tag">Hạn ${l.han.split('-').reverse().join('/')}</span>`}
-function the(l,nut){return `<div class="card"><h4>${esc(l.ma)} · ${esc(l.loai||'')}</h4><div>${esc(l.ten)}</div>
- <div class="muted">${esc(l.kh)} · SL ${esc(l.sl)} ${esc(l.dvt)} · ${esc(l.nguoi||'chưa giao')}</div>
- <div style="margin-top:6px">${tagHan(l)}<span class="tag">${esc(l.tt)}</span>
- ${l.linkLSX?`<a href="${l.linkLSX}" target="_blank">LSX</a> · `:''}${l.linkBV?`<a href="${l.linkBV}" target="_blank">Bản vẽ ${esc(l.banVe)}</a>`:(l.banVe?'BV '+esc(l.banVe):'')}
- ${l.linkHS?` · <a href="${l.linkHS}" target="_blank">Hồ sơ BB ${esc(l.soBB)}</a>`:''}${l.linkBBKy?` · <a href="${l.linkBBKy}" target="_blank">BB đã ký</a>`:''}${l.linkPNK?` · <a href="${l.linkPNK}" target="_blank">Phiếu NK</a>`:''}</div>
- ${l.ngayMo||l.ngayNK?`<div class="muted">${l.ngayMo?'Mở: '+l.ngayMo.split('-').reverse().join('/'):''}${l.ngayNK?' · Nhập kho: '+l.ngayNK.split('-').reverse().join('/'):''}</div>`:''}<div class="row">${nut||''}</div></div>`}
-
-
-function veViec(){
- const mine=D.lsx.filter(l=>String(l.nguoi).split(',').map(s=>s.trim()).includes(U.ten)||(l.cbkt===U.ten))
-  .filter(l=>!daXong(l)).sort((a,b)=>(conNgay(a)??999)-(conNgay(b)??999));
- $('main').innerHTML=mine.length?mine.map(l=>{
-  let n='';const toiTH=String(l.nguoi).includes(U.ten);
-  if(l.tt===D.tt.GIAO&&toiTH)n=`<button class="b" onclick="tiepNhan('${l.id}')">Tiếp nhận</button>`;
-  if((l.tt===D.tt.NHAN)&&toiTH)n=`<button class="b" onclick="moDeXuat('${l.id}')">Đề xuất vật tư</button>`;
-  if(l.tt===D.tt.CHETAO||(l.tt===D.tt.NHAN&&toiTH))n+=` <button class="b xanh" onclick="moHoanThanh('${l.id}','bao')">Báo cáo hoàn thành</button>`;
-  return the(l,n)}).join(''):'<div class="card muted">Không có việc đang chờ.</div>'}
-async function tiepNhan(id){await call('tiepNhan',{id});toast('Đã tiếp nhận');tai()}
-
-
-function moDeXuat(id){GIO=[];const l=D.lsx.find(x=>x.id===id);
- mo(`<h3>Đề xuất vật tư · ${esc(l.ma)}</h3><div class="muted">${esc(l.ten)}</div>
- <input id="q" placeholder="Tìm vật tư: D22, vòng treo, đầu cốt…" oninput="clearTimeout(window._t);window._t=setTimeout(timVT,400)">
- <div id="kq"></div><h4>Đã chọn</h4><div id="gio" class="muted">Chưa có</div>
- <div class="row"><button class="b" onclick="guiDeXuat('${id}')">Gửi đề xuất</button><button class="b phu" onclick="dong()">Đóng</button></div>`)}
-async function timVT(){const q=$('q').value;if(q.length<2)return;const r=await call('xemVatTu',{q});window._vt=r;
- $('kq').innerHTML=r.map((v,i)=>`<div class="vt"><b>${esc(v.ten)}</b><div class="muted">${esc(v.maVT)} · kho ${esc(v.maKho)} · lot ${esc(v.lot)} · tồn <b>${v.ton}</b> ${esc(v.dvt)}</div>
- <div class="row"><input id="sl${i}" type="number" step="any" placeholder="SL" style="width:110px;margin:0"><button class="b phu" onclick="themGio(${i})">+ Thêm</button></div></div>`).join('')||'<div class="muted">Không tìm thấy</div>'}
-function themGio(i){const v=window._vt[i],sl=$('sl'+i).value;if(!(sl>0))return toast('Nhập số lượng');if(+sl>+v.ton)toast('Lưu ý: vượt tồn kho');
- GIO.push({...v,sl});$('gio').innerHTML=GIO.map((g,k)=>`<div>• ${esc(g.ten)} (lot ${esc(g.lot)}): <b>${g.sl} ${esc(g.dvt)}</b> <a href="#" onclick="GIO.splice(${k},1);themGio2();return false">xóa</a></div>`).join('')}
-function themGio2(){$('gio').innerHTML=GIO.map((g,k)=>`<div>• ${esc(g.ten)}: <b>${g.sl} ${esc(g.dvt)}</b></div>`).join('')||'Chưa có'}
-async function guiDeXuat(id){if(!GIO.length)return toast('Chưa chọn vật tư');await call('deXuatVT',{id,items:GIO});dong();toast('Đã gửi đề xuất');tai()}
-
-
-function veDuyet(){const ds=D.lsx.filter(l=>l.tt===D.tt.CHODUYET);
- $('main').innerHTML=ds.length?ds.map(l=>{const it=D.dx.filter(d=>d.lsxId===l.id&&d.tt==='Chờ duyệt');
-  return the(l,`<div style="width:100%">${it.map(d=>`<div class="vt">${esc(d.tenVT)} <span class="muted">(lot ${esc(d.lot)}, kho ${esc(d.maKho)})</span><br>
-  Đề xuất <b>${d.sl} ${esc(d.dvt)}</b> – ${esc(d.nguoi)} · Sửa SL: <input id="s_${d.id}" type="number" step="any" style="width:100px;display:inline-block;margin:0"></div>`).join('')}
-  <input id="gc_${l.id}" placeholder="Ghi chú / lý do (nếu từ chối)"><div class="row">
-  <button class="b xanh" onclick="duyet('${l.id}',true)">Duyệt</button><button class="b do" onclick="duyet('${l.id}',false)">Từ chối</button></div></div>`)}).join('')
-  :'<div class="card muted">Không có đề xuất chờ duyệt.</div>'}
-async function duyet(lsxId,dongY){const sua={};D.dx.filter(d=>d.lsxId===lsxId).forEach(d=>{const e=$('s_'+d.id);if(e&&e.value)sua[d.id]=e.value});
- const ghiChu=$('gc_'+lsxId).value;if(!dongY&&!ghiChu)return toast('Nhập lý do từ chối');
- await call('duyetVT',{lsxId,dongY,sua,ghiChu});toast(dongY?'Đã duyệt':'Đã từ chối');tai()}
-
-
-function veKho(){const ds=D.lsx.filter(l=>l.tt===D.tt.CHOXUAT);
- $('main').innerHTML=ds.length?ds.map(l=>the(l,`<div style="width:100%">${D.dx.filter(d=>d.lsxId===l.id&&d.tt==='Đã duyệt').map(d=>
-  `<div class="vt">${esc(d.tenVT)} – <b>${d.sl} ${esc(d.dvt)}</b><div class="muted">${esc(d.maVT)} · kho ${esc(d.maKho)} · lot ${esc(d.lot)} · duyệt: ${esc(d.duyet)}</div></div>`).join('')}
-  <div class="row"><button class="b xanh" onclick="xuat('${l.id}')">Xác nhận đã xuất</button></div></div>`)).join('')
-  :'<div class="card muted">Không có phiếu chờ xuất.</div>'}
-async function xuat(lsxId){if(!confirm('Xác nhận đã xuất đủ vật tư?'))return;await call('xuatKho',{lsxId});toast('Đã xuất kho');tai()}
-
-
-async function moHoanThanh(id,mode){mode=mode||'bao';const l=D.lsx.find(x=>x.id===id);const b=await call('goiYBB',{id});window._bb=b;
- const f=(k,lab,v,t)=>`<div><label>${lab}</label><input id="f_${k}" value="${esc(v)}" ${t?'type="'+t+'"':''}></div>`;
- const nhom=(p,o,ten)=>`<fieldset><legend>${ten}</legend><div class="grid2">${f(p+'loai','Loại cáp',o.loai)}${f(p+'dk','Đường kính (mm)',o.dk)}${f(p+'cc','Số chứng chỉ',o.cc)}${f(p+'cuon','Số cuộn',o.cuon)}
-  ${f(p+'wll','WLL (Ton)',o.wll)}${f(p+'mbl','Lực kéo đứt (vd 500 kN)',o.mbl)}${f(p+'id','Số đăng ký / ID No',o.id)}${f(p+'dai','Chiều dài cắt (vd 10m/sợi x 2)',o.dai)}</div></fieldset>`;
- const vong=(p,o,ten)=>`<fieldset><legend>${ten}</legend><div class="grid2">${f(p+'ma','Mã/loại',o.ma)}${f(p+'proof','Proof load',o.proof)}${f(p+'wll','WLL (Ton)',o.wll)}${f(p+'cc','Số CC',o.cc)}</div></fieldset>`;
- mo(`<h3>${mode==='bao'?'Báo cáo hoàn thành':'Kiểm tra & ban hành BB'} · ${esc(l.ma)}</h3><div class="muted">${esc(l.ten)}</div>
- <label>Loại biên bản</label><select id="f_loai" onchange="window._bb.loai=this.value;veNhom()"><option ${b.loai==='Cáp đơn'?'selected':''}>Cáp đơn</option><option ${b.loai==='Cáp chùm'?'selected':''}>Cáp chùm</option></select>
- <div class="grid2">${f('hang','Hãng cáp',b.hang)}${f('soLuong','Số lượng',b.soLuong)}${f('ngayLap','Ngày đánh giá/cắt',b.ngayLap,'date')}${f('ngayThu','Ngày thử tải',b.ngayThu,'date')}
- ${f('cv','Số đơn hàng/CV',b.cv)}${f('banVe','Số bản vẽ',b.banVe)}</div>
- ${nhom('c_',b.chinh,'Cáp chính')}<div id="chum">${nhom('n_',b.nhanh,'Cáp nhánh')}${vong('vd_',b.vtDon,'Vòng treo đơn')}${vong('vc_',b.vtChum,'Vòng treo chùm')}
- <div class="grid2">${f('soNhanh','Số nhánh (2–5)',b.soNhanh,'number')}${f('Q','Tải trọng thiết kế Q (T)',b.Q)}</div></div>
- <fieldset><legend>Ký tên</legend><div class="grid2">${f('congNhan','Công nhân thực hiện',b.congNhan)}${f('kySu','Kỹ sư phụ trách',b.kySu)}${f('qc','QC',b.qc)}${f('lanhDao','Lãnh đạo xưởng',b.lanhDao)}</div></fieldset>
- <label>Kết quả thử tải</label><select id="f_ketQua"><option>Đạt</option><option>Không đạt</option></select>
- <div class="row"><button class="b xanh" onclick="hoanThanh('${id}','${mode}')">${mode==='bao'?'Gửi báo cáo hoàn thành':(l.tt===D.tt.XONG?'Ban hành lại BB (giữ số)':'Ban hành BB nghiệm thu')}</button><button class="b phu" onclick="dong()">Đóng</button></div>`);veNhom()}
-function veNhom(){$('chum').style.display=$('f_loai').value==='Cáp chùm'?'block':'none'}
-async function hoanThanh(id,mode){const g=k=>($('f_'+k)||{}).value||'';
- const o=p=>({loai:g(p+'loai'),dk:g(p+'dk'),cc:g(p+'cc'),cuon:g(p+'cuon'),wll:g(p+'wll'),mbl:g(p+'mbl'),id:g(p+'id'),dai:g(p+'dai')});
- const v=p=>({ma:g(p+'ma'),proof:g(p+'proof'),wll:g(p+'wll'),cc:g(p+'cc')});
- const bb={loai:g('loai'),hang:g('hang'),soLuong:g('soLuong'),ngayLap:g('ngayLap'),ngayThu:g('ngayThu'),cv:g('cv'),banVe:g('banVe'),tenLSX:window._bb.tenLSX,
-  chinh:o('c_'),nhanh:o('n_'),vtDon:v('vd_'),vtChum:v('vc_'),soNhanh:g('soNhanh'),Q:g('Q'),congNhan:g('congNhan'),kySu:g('kySu'),qc:g('qc'),lanhDao:g('lanhDao'),ketQua:g('ketQua')};
- if(bb.ketQua==='Đạt'&&(!bb.chinh.wll||!bb.chinh.id))return toast('Nhập WLL và Số đăng ký (ID) cáp chính');
- if(mode!=='bao'&&bb.ketQua!=='Đạt')return toast('Kết quả KHÔNG ĐẠT: không ban hành BB');
- if(mode==='bao'&&bb.ketQua!=='Đạt'&&!confirm('Báo cáo thử tải KHÔNG ĐẠT gửi đốc công xử lý?'))return;
- const r=await call(mode==='bao'?'baoHoanThanh':'banHanh',{id,bb});dong();toast(mode==='bao'?'Đã gửi báo cáo hoàn thành':'Đã ban hành BB '+r.soBB);tai()}
-
-
-function veBB(){const cho=D.lsx.filter(l=>l.tt===D.tt.CHOBB),xong=D.lsx.filter(l=>l.tt===D.tt.XONG).sort((a,b)=>String(b.ngayHT).localeCompare(String(a.ngayHT))).slice(0,30);
- $('main').innerHTML='<h4>Chờ ban hành ('+cho.length+')</h4>'+(cho.map(l=>the(l,`<button class="b xanh" onclick="moHoanThanh('${l.id}','bh')">Kiểm tra & ban hành</button>`)).join('')||'<div class="card muted">Không có.</div>')+
- '<h4>Đã ban hành gần đây</h4>'+(xong.map(l=>the(l,`<button class="b phu" onclick="moHoanThanh('${l.id}','bh')">Sửa & ban hành lại</button>`)).join('')||'<div class="card muted">Chưa có.</div>')}
-
-
-const VAITRO={LDX:'Lãnh đạo xưởng',DC:'Đốc công',CBKT:'Cán bộ kỹ thuật',QC:'QC',KHO:'Thủ kho',CN:'Thợ / CBCNV'};
-async function veNS(){const ds=await call('dsNguoiDung');window._ns=ds;
- $('main').innerHTML=`<div class="card"><button class="b" onclick="moND()">+ Thêm người dùng</button> <span class="muted">${ds.length} người</span></div>`+
- ds.map((n,i)=>`<div class="card"><h4>${esc(n.ten)} ${n.hd?'':'<span class="tag do">Đã khóa</span>'}</h4><div class="muted">Danh số ${esc(n.ds)} · ${VAITRO[n.vaiTro]||n.vaiTro} · ${esc(n.email||'chưa có email')}${n.xemGV?' · <b>xem Giao việc</b>':''}</div>
- <div class="row"><button class="b phu" onclick="moND(${i})">Sửa / đặt lại PIN</button></div></div>`).join('')}
-function moND(i){const n=i===undefined?{hd:true}:window._ns[i];const f=(k,lab,t)=>`<label>${lab}</label><input id="n_${k}" value="${esc(n[k]??'')}" ${t?'type="'+t+'"':''}>`;
- mo(`<h3>${i===undefined?'Thêm':'Sửa'} người dùng</h3>${f('ds','Danh số (PSV 26/PSV-56 → 2656)')}${f('ten','Họ tên')}
- <label>Vai trò</label><select id="n_vaiTro">${Object.keys(VAITRO).map(k=>`<option value="${k}" ${n.vaiTro===k?'selected':''}>${VAITRO[k]}</option>`).join('')}</select>
- ${f('email','Email nhận thông báo','email')}${f('pin','PIN (để trống = danh số)')}
- <label style="font-size:15px"><input type="checkbox" id="n_hd" style="width:auto" ${n.hd?'checked':''}> Cho phép đăng nhập</label>
- <label style="font-size:15px;display:block"><input type="checkbox" id="n_xemGV" style="width:auto" ${n.xemGV?'checked':''}> Được xem mục Giao việc</label>
- <div class="row"><button class="b" onclick="luuND('${i===undefined?'':esc(n.ds)}')">Lưu</button><button class="b phu" onclick="dong()">Đóng</button></div>`)}
-async function luuND(dsCu){const g=k=>$('n_'+k).value.trim();
- await call('luuNguoiDung',{dsCu,ds:g('ds'),ten:g('ten'),vaiTro:g('vaiTro'),email:g('email'),pin:g('pin'),hd:$('n_hd').checked,xemGV:$('n_xemGV').checked});dong();toast('Đã lưu');veNS()}
-
-
-function veLSX(){const loc=window._loc||'dang';const q=(window._q||'').toLowerCase();
- let ds=D.lsx.filter(l=>loc==='tat'||(loc==='dang'?!daXong(l):l.tt===loc));
- if(q)ds=ds.filter(l=>(l.ma+' '+l.ten+' '+l.kh).toLowerCase().includes(q));
- ds.sort((a,b)=>(conNgay(a)??999)-(conNgay(b)??999));
- $('main').innerHTML=`<div class="card"><div class="grid2"><select onchange="window._loc=this.value;veLSX()">
- <option value="dang">Đang tồn</option>${Object.values(D.tt).sort().map(t=>`<option ${loc===t?'selected':''}>${t}</option>`).join('')}<option value="tat" ${loc==='tat'?'selected':''}>Tất cả</option></select>
- <input placeholder="Tìm mã/tên LSX" value="${esc(window._q||'')}" onchange="window._q=this.value;veLSX()"></div>
- <button class="b" onclick="moLSX()">+ Thêm LSX mới</button> ${co('nhapLSX')?'<button class="b phu" onclick="moNhap()">⇪ Nhập LSX từ Excel</button>':''} <span class="muted">${ds.length} LSX</span></div>`+
- ds.map(l=>the(l,`<button class="b phu" onclick="moLSX('${l.id}')">Sửa</button>`+(co('hoanTatHS')&&l.tt!==D.tt.HUY?` <button class="b xanh" onclick="moHT('${l.id}')">${l.tt===D.tt.HOANTAT?'Sửa hồ sơ hoàn tất':'Cập nhật hoàn tất'}</button>`:'')+(!daXong(l)?` <button class="b" onclick="moGiao('${l.id}')">${l.nguoi?'Giao lại':'Phân việc'}</button>`:'')+
-  '')).join('')}
-function moLSX(id){const l=id?D.lsx.find(x=>x.id===id):{};const f=(k,lab,t)=>`<label>${lab}</label><input id="l_${k}" value="${esc(l[k]??'')}" ${t?'type="'+t+'"':''}>`;
- mo(`<h3>${id?'Sửa':'Thêm'} LSX</h3>${f('ma','Mã LSX')}<label>Tên LSX</label><textarea id="l_ten" rows="3">${esc(l.ten||'')}</textarea>
- <div class="grid2"><div>${f('kh','Khách hàng')}</div><div>${f('khvt','KH viết tắt (trên số BB)')}</div><div>${f('sl','Số lượng')}</div><div>${f('dvt','ĐVT')}</div>
- <div>${f('cv','Số ĐH / CV')}</div><div>${f('ngayMo','Ngày mở LSX','date')}</div><div>${f('han','Hạn hoàn thành','date')}</div><div>${f('banVe','Số bản vẽ')}</div>
- <div><label>Loại SP</label><select id="l_loai">${['Cáp đơn','Cáp chùm','Khác'].map(x=>`<option ${l.loai===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
- ${id&&co('doiTrangThai')?`<label>Trạng thái</label><select id="l_tt">${Object.values(D.tt).sort().map(t=>`<option ${l.tt===t?'selected':''}>${t}</option>`).join('')}</select>`:''}
- <label>File LSX (PDF)</label><input type="file" id="fileLSX" accept="application/pdf,image/*">${l.linkLSX?`<a href="${l.linkLSX}" target="_blank">LSX hiện có</a>`:''}
- <label>File bản vẽ PKT</label><input type="file" id="fileBV" accept="application/pdf,image/*">${l.linkBV?`<a href="${l.linkBV}" target="_blank">Bản vẽ hiện có</a>`:''}
- ${f('ghiChu','Ghi chú')}<div class="row"><button class="b" onclick="luuLSX('${id||''}')">Lưu</button><button class="b phu" onclick="dong()">Đóng</button></div>`)}
-function docFile(inp){return new Promise(ok=>{const f=inp.files[0];if(!f)return ok(null);if(f.size>15e6){toast('File > 15MB');return ok(null)}
- const r=new FileReader();r.onload=()=>ok({ten:f.name,mime:f.type,data:r.result.split(',')[1]});r.readAsDataURL(f)})}
-async function luuLSX(id){const g=k=>($('l_'+k)||{}).value;const p={id,ma:g('ma'),ten:g('ten'),kh:g('kh'),khvt:g('khvt'),sl:g('sl'),dvt:g('dvt'),cv:g('cv'),han:g('han'),ngayMo:g('ngayMo'),banVe:g('banVe'),loai:g('loai'),ghiChu:g('ghiChu'),tt:g('tt')};
- if(!p.ma||!p.ten)return toast('Nhập mã và tên LSX');
- const a=await docFile($('fileLSX'));if(a)p.linkLSX=await call('taiLenFile',{...a,ten:'LSX_'+p.ma.replace(/\//g,'-')+'_'+a.ten});
- const b=await docFile($('fileBV'));if(b)p.linkBV=await call('taiLenFile',{...b,ten:'BV_'+(p.banVe||p.ma).replace(/\//g,'-')+'_'+b.ten});
- await call('luuLSX',p);dong();toast('Đã lưu');tai()}
-function moGiao(id){const l=D.lsx.find(x=>x.id===id);const cn=D.nd.filter(n=>['CN','DC','CBKT'].includes(n.vaiTro));const kt=D.nd.filter(n=>['CBKT','DC','LDX'].includes(n.vaiTro));
- mo(`<h3>Phân việc · ${esc(l.ma)}</h3><div class="muted">${esc(l.ten)}</div><label>Người thực hiện</label>
- ${cn.map(n=>`<div><label style="font-size:15px"><input type="checkbox" class="cn" value="${esc(n.ten)}" style="width:auto" ${String(l.nguoi).includes(n.ten)?'checked':''}> ${esc(n.ten)} <span class="muted">${n.vaiTro}</span></label></div>`).join('')}
- <label>CBKT phụ trách</label><select id="g_kt">${kt.map(n=>`<option ${l.cbkt===n.ten?'selected':''}>${esc(n.ten)}</option>`).join('')}</select>
- <label>Hạn hoàn thành</label><input id="g_han" type="date" value="${l.han||''}">
- <div class="row"><button class="b" onclick="giao('${id}')">Giao việc & thông báo</button><button class="b phu" onclick="dong()">Đóng</button></div>`)}
-async function giao(id){const nguoi=[...document.querySelectorAll('.cn:checked')].map(c=>c.value);await call('phanViec',{id,nguoi,cbkt:$('g_kt').value,han:$('g_han').value});dong();toast('Đã giao việc');tai()}
-
-
-function moHT(id){const l=D.lsx.find(x=>x.id===id);const f=(k,lab,v,t)=>`<label>${lab}</label><input id="h_${k}" value="${esc(v||'')}" ${t?'type="'+t+'"':''}>`;
- mo(`<h3>Cập nhật hoàn tất · ${esc(l.ma)}</h3><div class="muted">${esc(l.ten)}</div>
- <div class="grid2"><div>${f('ngayHT','Ngày hoàn thành *',l.ngayHT,'date')}</div><div>${f('ngayKyBB','Ngày ký BB nghiệm thu',l.ngayKyBB,'date')}</div>
- <div>${f('ngayNK','Ngày nhập kho',l.ngayNK,'date')}</div><div>${f('soBB','Số BB nghiệm thu',l.soBB)}</div></div>
- <label>Vật tư đã sử dụng</label><textarea id="h_vtSD" rows="3" placeholder="VD: Cáp D22 = 160m; Đầu cốt nhôm 7/8 = 70 cái">${esc(l.vtSD||'')}</textarea>
- <label>BB nghiệm thu đã ký (ảnh/PDF)</label><input type="file" id="h_fBB" accept="application/pdf,image/*">${l.linkBBKy?`<a href="${l.linkBBKy}" target="_blank">BB hiện có</a>`:''}
- <label>Phiếu nhập kho (ảnh/PDF)</label><input type="file" id="h_fNK" accept="application/pdf,image/*">${l.linkPNK?`<a href="${l.linkPNK}" target="_blank">Phiếu hiện có</a>`:''}
- <div class="muted">Có ngày nhập kho → "9. Hoàn tất". Chưa nhập kho → "8. Đã ban hành BB".</div>
- <div class="row"><button class="b xanh" onclick="luuHT('${id}')">Lưu</button><button class="b phu" onclick="dong()">Đóng</button></div>`)}
-async function luuHT(id){const l=D.lsx.find(x=>x.id===id);const g=k=>$('h_'+k).value.trim();
- const p={id,ngayHT:g('ngayHT'),ngayKyBB:g('ngayKyBB'),ngayNK:g('ngayNK'),soBB:g('soBB'),vtSD:g('vtSD')};
- if(!p.ngayHT)return toast('Nhập ngày hoàn thành');
- const ma=l.ma.replace(/\//g,'-');
- const a=await docFile($('h_fBB'));if(a)p.linkBBKy=await call('taiLenFile',{...a,ten:'BBky_'+ma+'_'+a.ten});
- const b=await docFile($('h_fNK'));if(b)p.linkPNK=await call('taiLenFile',{...b,ten:'PNK_'+ma+'_'+b.ten});
- await call('hoanTatHS',p);dong();toast('Đã cập nhật '+l.ma);tai()}
-
-
-function moNhap(){mo(`<h3>Nhập LSX mới</h3><div class="muted">Cách 1: chọn file Excel/CSV xuất từ CTQLSX.<br>Cách 2: sao chép bảng trong Excel (kèm dòng tiêu đề) rồi dán vào ô dưới.<br>Nên có các cột: Tên KH, Mã LSX, Tên LSX, SL, ĐVT, Số đơn hàng, Ngày mở, Thời hạn. LSX đã có chỉ cập nhật ngày mở / thời hạn.</div>
- <input type="file" id="x_file" accept=".xlsx,.xls,.csv"><textarea id="x_text" rows="6" placeholder="Hoặc dán bảng tại đây"></textarea>
- <div class="row"><button class="b" onclick="nhapLSX()">Nhập</button><button class="b phu" onclick="dong()">Đóng</button></div>`)}
-async function nhapLSX(){const a=await docFile($('x_file'));const text=$('x_text').value;if(!a&&!text.trim())return toast('Chọn file hoặc dán dữ liệu');
- const r=await call('nhapLSX',a?{data:a.data,mime:a.mime,ten:a.ten}:{text});dong();toast(`Thêm ${r.them} LSX mới, cập nhật ${r.capNhat}, hoàn tất ${r.hoanTat||0}, bỏ qua ${r.boQua}`);tai()}
-
-
-async function veGV(){const r=await call('dsGiaoViec');window._gv=r;const loc=window._locGV||'chua';
- const chuaXong=g=>!['Xong','Hủy'].includes(g.tt);
- let ds=r.ds.filter(g=>loc==='tat'||(loc==='chua'?chuaXong(g):g.tt===loc));
- ds.sort((a,b)=>(a.uuTien==='Gấp'?0:1)-(b.uuTien==='Gấp'?0:1)||String(a.han||'9').localeCompare(String(b.han||'9')));
- const tag=g=>{if(!chuaXong(g))return `<span class="tag xanh">${esc(g.tt)}</span>`;if(!g.han)return `<span class="tag">${esc(g.tt)}</span>`;
-  const n=Math.round((new Date(g.han)-new Date(D.homNay))/864e5);return (n<0?`<span class="tag do">Quá hạn ${-n} ngày</span>`:n<=2?`<span class="tag cam">Còn ${n} ngày</span>`:`<span class="tag">Hạn ${g.han.split('-').reverse().join('/')}</span>`)+`<span class="tag">${esc(g.tt)}</span>`};
- $('main').innerHTML=`<div class="card"><div class="grid2"><select onchange="window._locGV=this.value;veGV()">${[['chua','Chưa xong'],['tat','Tất cả']].concat(r.tt.map(t=>[t,t])).map(([k,t])=>`<option value="${k}" ${loc===k?'selected':''}>${t}</option>`).join('')}</select>
- ${r.sua?'<button class="b" onclick="moGV()">+ Giao việc mới</button>':'<span></span>'}</div><span class="muted">${ds.length} việc</span></div>`+
- ds.map(g=>{const i=r.ds.indexOf(g);return `<div class="card"><h4>${g.uuTien==='Gấp'?'<span class="tag do">GẤP</span>':''}${esc(g.nd)}</h4>
- ${g.ct?`<div class="muted" style="white-space:pre-wrap">${esc(String(g.ct).slice(0,300))}</div>`:''}
- <div class="muted">Giao: ${esc(g.giao||'')}${g.ngay?' · '+g.ngay.split('-').reverse().join('/'):''} → ${esc(g.nhan||'')}${g.tienDo?' · Tiến độ '+esc(g.tienDo):''}</div>
- <div style="margin-top:6px">${tag(g)}${String(g.nguon||'').startsWith('Email: ')?` <a href="${esc(g.nguon.slice(7))}" target="_blank">Email gốc</a>`:''}</div>
- ${g.kq?`<div><b>Kết quả:</b> ${esc(g.kq)}</div>`:''}${g.yKien?`<div><b>Ý kiến LĐ xưởng:</b> ${esc(g.yKien)}</div>`:''}
- <div class="row">${g.nhan===r.toi||r.sua?`<button class="b xanh" onclick="moCNGV(${i})">Cập nhật tiến độ</button>`:''}${r.sua?` <button class="b phu" onclick="moGV(${i})">Sửa</button> <button class="b do" onclick="xoaGV(${i})">Xóa</button>`:''}</div></div>`}).join('')}
-function moGV(i){const g=i===undefined?{nhan:'Đỗ Xuân Thắng',tt:'Mới giao'}:window._gv.ds[i];const f=(k,lab,t)=>`<label>${lab}</label><input id="gv_${k}" value="${esc(g[k]??'')}" ${t?'type="'+t+'"':''}>`;
- const ng=D.nd.filter(n=>n.vaiTro!=='CN').map(n=>n.ten);
- mo(`<h3>${i===undefined?'Giao việc mới':'Sửa công việc'}</h3><label>Nội dung *</label><textarea id="gv_nd" rows="2">${esc(g.nd||'')}</textarea>
- <label>Chi tiết</label><textarea id="gv_ct" rows="3">${esc(g.ct||'')}</textarea>
- <div class="grid2"><div><label>Người nhận</label><select id="gv_nhan">${ng.map(n=>`<option ${g.nhan===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div><div>${f('han','Hạn','date')}</div>
- <div><label>Ưu tiên</label><select id="gv_uuTien"><option value="">Bình thường</option><option ${g.uuTien==='Gấp'?'selected':''}>Gấp</option></select></div>
- <div><label>Trạng thái</label><select id="gv_tt">${window._gv.tt.map(t=>`<option ${g.tt===t?'selected':''}>${t}</option>`).join('')}</select></div>
- <div>${f('tienDo','Tiến độ (%)')}</div></div>
- <label>Kết quả / ghi chú</label><textarea id="gv_kq" rows="2">${esc(g.kq||'')}</textarea>
- <label>Ý kiến LĐ xưởng</label><textarea id="gv_yKien" rows="2">${esc(g.yKien||'')}</textarea>
- <div class="row"><button class="b" onclick="luuGV('${g.id||''}')">Lưu</button><button class="b phu" onclick="dong()">Đóng</button></div>`)}
-async function luuGV(id){const g=k=>$('gv_'+k).value.trim();const p={id,nd:g('nd'),ct:g('ct'),nhan:g('nhan'),han:g('han'),uuTien:g('uuTien'),tt:g('tt'),tienDo:g('tienDo'),kq:g('kq'),yKien:g('yKien')};
- if(!p.nd)return toast('Nhập nội dung');await call('luuGiaoViec',p);dong();toast('Đã lưu');veGV()}
-function moCNGV(i){const g=window._gv.ds[i];
- mo(`<h3>Cập nhật tiến độ</h3><div class="muted">${esc(g.nd)}</div>
- <label>Trạng thái</label><select id="cg_tt">${window._gv.tt.filter(t=>t!=='Hủy').map(t=>`<option ${g.tt===t?'selected':''}>${t}</option>`).join('')}</select>
- <label>Tiến độ (%)</label><input id="cg_tienDo" value="${esc(g.tienDo||'')}" inputmode="numeric">
- <label>Kết quả / ghi chú</label><textarea id="cg_kq" rows="3">${esc(g.kq||'')}</textarea>
- ${g.yKien?`<div class="muted"><b>Ý kiến LĐ xưởng:</b> ${esc(g.yKien)}</div>`:''}
- <div class="row"><button class="b xanh" onclick="cnGV('${g.id}')">Lưu</button><button class="b phu" onclick="dong()">Đóng</button></div>`)}
-async function cnGV(id){await call('capNhatGiaoViec',{id,tt:$('cg_tt').value,tienDo:$('cg_tienDo').value.trim(),kq:$('cg_kq').value.trim()});dong();toast('Đã cập nhật');veGV()}
-async function xoaGV(i){const g=window._gv.ds[i];if(!confirm('Xóa công việc: '+g.nd+'?'))return;await call('xoaGiaoViec',{id:g.id});toast('Đã xóa');veGV()}
-
-
-function veTQ(){const dang=D.lsx.filter(l=>!daXong(l));const dem={};dang.forEach(l=>dem[l.tt]=(dem[l.tt]||0)+1);
- const qua=dang.filter(l=>conNgay(l)!==null&&conNgay(l)<0),sap=dang.filter(l=>conNgay(l)!==null&&conNgay(l)>=0&&conNgay(l)<=3);
- const xongThang=D.lsx.filter(l=>(l.tt===D.tt.XONG||l.tt===D.tt.HOANTAT)&&String(l.ngayHT).slice(0,7)===D.homNay.slice(0,7)).length;
- const theoNguoi={};dang.forEach(l=>String(l.nguoi||'(chưa giao)').split(',').forEach(n=>{n=n.trim();theoNguoi[n]=(theoNguoi[n]||0)+1}));
- $('main').innerHTML=`<div class="kpi"><div><b>${dang.length}</b>LSX đang tồn</div><div><b style="color:#c62828">${qua.length}</b>Quá hạn</div><div><b style="color:#a15c00">${sap.length}</b>Sắp hạn ≤3 ngày</div><div><b style="color:#1b7f45">${xongThang}</b>Xong tháng này</div></div>
- <div class="card"><h4>Theo trạng thái</h4>${Object.keys(dem).sort().map(k=>`<div>${k}: <b>${dem[k]}</b></div>`).join('')}</div>
- <div class="card"><h4>Khối lượng theo người</h4>${Object.entries(theoNguoi).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div>${esc(k)}: <b>${v}</b></div>`).join('')}</div>
- ${qua.length?'<h4>Quá hạn</h4>'+qua.map(l=>the(l,`<button class="b phu" onclick="TAB='lsx';window._q='${esc(l.ma)}';veNav()">Mở</button>`)).join(''):''}`}
-
-
-function veVT(){$('main').innerHTML=`<div class="card"><input id="q" placeholder="Tìm vật tư / mã / lot" oninput="clearTimeout(window._t);window._t=setTimeout(timVT2,400)"></div><div id="kq"></div>`+(co('tonKho')?`<div class="card"><h4>Cập nhật tồn kho hằng tuần</h4><div class="muted">Mở file tồn kho INV12 trên máy tính, chọn 6 cột: Mã kho, Mã VT, Tên VT, Lot, ĐVT, Tồn kho → Sao chép → dán vào ô dưới.</div>
- <textarea id="inv" rows="5" placeholder="Dán dữ liệu tại đây"></textarea><button class="b" onclick="napTon()">Cập nhật tồn kho</button></div>`:'')}
-async function napTon(){const t=$('inv').value;if(!t.trim())return toast('Chưa dán dữ liệu');if(!confirm('Thay toàn bộ tồn kho bằng dữ liệu vừa dán?'))return;
- const n=await call('capNhatTonKho',{text:t});toast('Đã cập nhật '+n+' dòng tồn kho');$('inv').value=''}
-async function timVT2(){const q=$('q').value;if(q.length<2)return;const r=await call('xemVatTu',{q});window._vt=r;const cc=co('tonKho');
- $('kq').innerHTML=r.map((v,i)=>`<div class="card"><b>${esc(v.ten)}</b><div class="muted">${esc(v.maVT)} · kho ${esc(v.maKho)} · lot ${esc(v.lot)}</div>Tồn: <b>${v.ton}</b> ${esc(v.dvt)} · CC: ${esc(v.cc||'chưa có')}
- ${cc?`<div class="row"><input id="cc${i}" placeholder="Số chứng chỉ" style="margin:0;flex:1"><input type="file" id="ccf${i}" accept="application/pdf,image/*" style="margin:0;flex:1"><button class="b phu" onclick="ganCC(${i})">Gắn CC</button></div>`:''}</div>`).join('')}
-async function ganCC(i){const v=window._vt[i];const a=await docFile($('ccf'+i));if(!a)return toast('Chọn file chứng chỉ');
- await call('taiLenFile',{...a,ten:'CC_'+v.maVT+'_'+String(v.lot).replace(/\//g,'-')+'_'+a.ten,loai:'CC',maVT:v.maVT,lot:v.lot,soCC:$('cc'+i).value});toast('Đã gắn chứng chỉ');timVT2()}
-
-
-function veToi(){$('main').innerHTML=`<div class="card"><h4>${esc(U.ten)}</h4><div class="muted">Danh số ${esc(U.ds)} · ${esc(U.vaiTro)}</div>
- <label>PIN mới (4–8 số)</label><input id="pinMoi" type="password" inputmode="numeric"><div class="row"><button class="b" onclick="doiPin()">Đổi PIN</button><button class="b do" onclick="dangXuat()">Đăng xuất</button></div></div>
- <div class="card muted">Mẹo: mở trang này trên điện thoại → menu trình duyệt → "Thêm vào màn hình chính" để dùng như ứng dụng.</div>`}
-async function doiPin(){await call('doiPIN',{pin:$('pinMoi').value});toast('Đã đổi PIN')}
-
-function mo(h){$('mc').innerHTML=h;$('m').classList.add('show')}function dong(){$('m').classList.remove('show')}
-if(TK&&U)batDau();
-</script>
-<div id="caiApp" style="display:none;position:fixed;left:12px;right:12px;bottom:14px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:12px 14px;align-items:center;gap:10px;z-index:99"><b style="flex:1">Cài "Nhóm Cáp" lên màn hình chính?</b><button onclick="this.parentNode.style.display='none'" style="border:0;border-radius:8px;padding:9px 12px;background:#e8eef7;color:#0b4a8b">Để sau</button><button onclick="this.parentNode.style.display='none';if(hoiCai){hoiCai.prompt();hoiCai=null}" style="border:0;border-radius:8px;padding:9px 12px;background:#0b4a8b;color:#fff">Cài đặt</button></div>
 </body>
 </html>

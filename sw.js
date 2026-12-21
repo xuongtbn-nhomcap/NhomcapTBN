@@ -1,5 +1,5 @@
-// Vỏ ứng dụng: lưu sẵn trang khung để mở nhanh; dữ liệu luôn lấy trực tiếp từ máy chủ Google
-const CACHE = 'nhomcap-v2';
+// Vỏ ứng dụng: lưu khung để mở nhanh; giao diện và dữ liệu luôn lấy từ máy chủ Google
+const CACHE = 'nhomcap-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
