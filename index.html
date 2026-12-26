@@ -42,7 +42,7 @@ const sanSang=new Promise(r=>document.readyState==='loading'?document.addEventLi
 (async()=>{let cu=null;try{cu=localStorage.getItem('voHTML')}catch(e){}
  if(cu){const moi=taiMoi().catch(()=>null);await sanSang;veApp(cu);
   // có bản mới trên máy chủ → tải lại 1 lần để dùng ngay
-  moi.then(h=>{try{if(h&&h!==cu&&!sessionStorage.getItem('daNapLai')){sessionStorage.setItem('daNapLai','1');location.reload()}}catch(e){}});return}
+  moi.then(h=>{try{let x=0;for(let i=0;i<(h||'').length;i++)x=(x*31+h.charCodeAt(i))|0;const k=(h||'').length+':'+x;if(h&&h!==cu&&sessionStorage.getItem('daNapLai')!==k){sessionStorage.setItem('daNapLai',k);location.reload()}}catch(e){}});return}
  try{const h=await taiMoi();await sanSang;veApp(h)}catch(e){document.getElementById('tb').innerHTML='Không kết nối được máy chủ.<br>Kiểm tra wifi/4G.<br><button onclick="location.reload()">Thử lại</button>'}})();
 })();
 </script>
